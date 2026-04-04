@@ -10,6 +10,15 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: process-notes
+    description: Process note operations
+  - name: training-guides
+    description: Training guide operations
+  - name: operating-rules
+    description: Operating rule operations
+  - name: summary
+    description: Summary and visibility operations
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,326 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /process-notes:
+    get:
+      operationId: listProcessNotes
+      tags: [process-notes]
+      summary: List all process notes
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, active, archived]
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of process notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProcessNote"
+    post:
+      operationId: createProcessNote
+      tags: [process-notes]
+      summary: Create a process note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProcessNoteBody"
+      responses:
+        "201":
+          description: Created process note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessNote"
+
+  /process-notes/{id}:
+    get:
+      operationId: getProcessNote
+      tags: [process-notes]
+      summary: Get a process note by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Process note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessNote"
+        "404":
+          description: Not found
+    put:
+      operationId: updateProcessNote
+      tags: [process-notes]
+      summary: Update a process note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProcessNoteBody"
+      responses:
+        "200":
+          description: Updated process note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessNote"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteProcessNote
+      tags: [process-notes]
+      summary: Delete a process note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /training-guides:
+    get:
+      operationId: listTrainingGuides
+      tags: [training-guides]
+      summary: List all training guides
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, active, archived]
+      responses:
+        "200":
+          description: List of training guides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrainingGuide"
+    post:
+      operationId: createTrainingGuide
+      tags: [training-guides]
+      summary: Create a training guide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTrainingGuideBody"
+      responses:
+        "201":
+          description: Created training guide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainingGuide"
+
+  /training-guides/{id}:
+    get:
+      operationId: getTrainingGuide
+      tags: [training-guides]
+      summary: Get a training guide by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Training guide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainingGuide"
+        "404":
+          description: Not found
+    put:
+      operationId: updateTrainingGuide
+      tags: [training-guides]
+      summary: Update a training guide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTrainingGuideBody"
+      responses:
+        "200":
+          description: Updated training guide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainingGuide"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTrainingGuide
+      tags: [training-guides]
+      summary: Delete a training guide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /operating-rules:
+    get:
+      operationId: listOperatingRules
+      tags: [operating-rules]
+      summary: List all operating rules
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [active, archived]
+      responses:
+        "200":
+          description: List of operating rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OperatingRule"
+    post:
+      operationId: createOperatingRule
+      tags: [operating-rules]
+      summary: Create an operating rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOperatingRuleBody"
+      responses:
+        "201":
+          description: Created operating rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperatingRule"
+
+  /operating-rules/{id}:
+    get:
+      operationId: getOperatingRule
+      tags: [operating-rules]
+      summary: Get an operating rule by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Operating rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperatingRule"
+        "404":
+          description: Not found
+    put:
+      operationId: updateOperatingRule
+      tags: [operating-rules]
+      summary: Update an operating rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOperatingRuleBody"
+      responses:
+        "200":
+          description: Updated operating rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperatingRule"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteOperatingRule
+      tags: [operating-rules]
+      summary: Delete an operating rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /summary:
+    get:
+      operationId: getSummary
+      tags: [summary]
+      summary: Get visibility summary counts
+      description: Returns counts of active process notes, training guides, and operating rules
+      responses:
+        "200":
+          description: Summary counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +363,289 @@ components:
       required:
         - status
 
+    ProcessNote:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        purpose:
+          type: string
+        steps:
+          type: string
+        appliesToRole:
+          type: string
+          nullable: true
+        linkedJobType:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, active, archived]
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - category
+        - purpose
+        - steps
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateProcessNoteBody:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        purpose:
+          type: string
+        steps:
+          type: string
+        appliesToRole:
+          type: string
+          nullable: true
+        linkedJobType:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, active, archived]
+        notes:
+          type: string
+          nullable: true
+      required:
+        - title
+        - category
+        - purpose
+        - steps
+        - status
+
+    UpdateProcessNoteBody:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        purpose:
+          type: string
+        steps:
+          type: string
+        appliesToRole:
+          type: string
+          nullable: true
+        linkedJobType:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, active, archived]
+        notes:
+          type: string
+          nullable: true
+
+    TrainingGuide:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        audience:
+          type: string
+        summary:
+          type: string
+        checklist:
+          type: string
+        linkedProcessNoteId:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [draft, active, archived]
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - audience
+        - summary
+        - checklist
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateTrainingGuideBody:
+      type: object
+      properties:
+        title:
+          type: string
+        audience:
+          type: string
+        summary:
+          type: string
+        checklist:
+          type: string
+        linkedProcessNoteId:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [draft, active, archived]
+        notes:
+          type: string
+          nullable: true
+      required:
+        - title
+        - audience
+        - summary
+        - checklist
+        - status
+
+    UpdateTrainingGuideBody:
+      type: object
+      properties:
+        title:
+          type: string
+        audience:
+          type: string
+        summary:
+          type: string
+        checklist:
+          type: string
+        linkedProcessNoteId:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [draft, active, archived]
+        notes:
+          type: string
+          nullable: true
+
+    OperatingRule:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        ruleType:
+          type: string
+        statement:
+          type: string
+        appliesTo:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - ruleType
+        - statement
+        - appliesTo
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateOperatingRuleBody:
+      type: object
+      properties:
+        title:
+          type: string
+        ruleType:
+          type: string
+        statement:
+          type: string
+        appliesTo:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+        notes:
+          type: string
+          nullable: true
+      required:
+        - title
+        - ruleType
+        - statement
+        - appliesTo
+        - status
+
+    UpdateOperatingRuleBody:
+      type: object
+      properties:
+        title:
+          type: string
+        ruleType:
+          type: string
+        statement:
+          type: string
+        appliesTo:
+          type: string
+        status:
+          type: string
+          enum: [active, archived]
+        notes:
+          type: string
+          nullable: true
+
+    Summary:
+      type: object
+      properties:
+        activeProcessNotes:
+          type: integer
+        activeTrainingGuides:
+          type: integer
+        activeOperatingRules:
+          type: integer
+        draftProcessNotes:
+          type: integer
+        draftTrainingGuides:
+          type: integer
+        totalProcessNotes:
+          type: integer
+        totalTrainingGuides:
+          type: integer
+        totalOperatingRules:
+          type: integer
+      required:
+        - activeProcessNotes
+        - activeTrainingGuides
+        - activeOperatingRules
+        - draftProcessNotes
+        - draftTrainingGuides
+        - totalProcessNotes
+        - totalTrainingGuides
+        - totalOperatingRules

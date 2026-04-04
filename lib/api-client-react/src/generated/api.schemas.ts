@@ -8,3 +8,230 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type ProcessNoteStatus =
+  (typeof ProcessNoteStatus)[keyof typeof ProcessNoteStatus];
+
+export const ProcessNoteStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface ProcessNote {
+  id: number;
+  title: string;
+  category: string;
+  purpose: string;
+  steps: string;
+  appliesToRole?: string | null;
+  linkedJobType?: string | null;
+  status: ProcessNoteStatus;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateProcessNoteBodyStatus =
+  (typeof CreateProcessNoteBodyStatus)[keyof typeof CreateProcessNoteBodyStatus];
+
+export const CreateProcessNoteBodyStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface CreateProcessNoteBody {
+  title: string;
+  category: string;
+  purpose: string;
+  steps: string;
+  appliesToRole?: string | null;
+  linkedJobType?: string | null;
+  status: CreateProcessNoteBodyStatus;
+  notes?: string | null;
+}
+
+export type UpdateProcessNoteBodyStatus =
+  (typeof UpdateProcessNoteBodyStatus)[keyof typeof UpdateProcessNoteBodyStatus];
+
+export const UpdateProcessNoteBodyStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface UpdateProcessNoteBody {
+  title?: string;
+  category?: string;
+  purpose?: string;
+  steps?: string;
+  appliesToRole?: string | null;
+  linkedJobType?: string | null;
+  status?: UpdateProcessNoteBodyStatus;
+  notes?: string | null;
+}
+
+export type TrainingGuideStatus =
+  (typeof TrainingGuideStatus)[keyof typeof TrainingGuideStatus];
+
+export const TrainingGuideStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface TrainingGuide {
+  id: number;
+  title: string;
+  audience: string;
+  summary: string;
+  checklist: string;
+  linkedProcessNoteId?: number | null;
+  status: TrainingGuideStatus;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateTrainingGuideBodyStatus =
+  (typeof CreateTrainingGuideBodyStatus)[keyof typeof CreateTrainingGuideBodyStatus];
+
+export const CreateTrainingGuideBodyStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface CreateTrainingGuideBody {
+  title: string;
+  audience: string;
+  summary: string;
+  checklist: string;
+  linkedProcessNoteId?: number | null;
+  status: CreateTrainingGuideBodyStatus;
+  notes?: string | null;
+}
+
+export type UpdateTrainingGuideBodyStatus =
+  (typeof UpdateTrainingGuideBodyStatus)[keyof typeof UpdateTrainingGuideBodyStatus];
+
+export const UpdateTrainingGuideBodyStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface UpdateTrainingGuideBody {
+  title?: string;
+  audience?: string;
+  summary?: string;
+  checklist?: string;
+  linkedProcessNoteId?: number | null;
+  status?: UpdateTrainingGuideBodyStatus;
+  notes?: string | null;
+}
+
+export type OperatingRuleStatus =
+  (typeof OperatingRuleStatus)[keyof typeof OperatingRuleStatus];
+
+export const OperatingRuleStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface OperatingRule {
+  id: number;
+  title: string;
+  ruleType: string;
+  statement: string;
+  appliesTo: string;
+  status: OperatingRuleStatus;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CreateOperatingRuleBodyStatus =
+  (typeof CreateOperatingRuleBodyStatus)[keyof typeof CreateOperatingRuleBodyStatus];
+
+export const CreateOperatingRuleBodyStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface CreateOperatingRuleBody {
+  title: string;
+  ruleType: string;
+  statement: string;
+  appliesTo: string;
+  status: CreateOperatingRuleBodyStatus;
+  notes?: string | null;
+}
+
+export type UpdateOperatingRuleBodyStatus =
+  (typeof UpdateOperatingRuleBodyStatus)[keyof typeof UpdateOperatingRuleBodyStatus];
+
+export const UpdateOperatingRuleBodyStatus = {
+  active: "active",
+  archived: "archived",
+} as const;
+
+export interface UpdateOperatingRuleBody {
+  title?: string;
+  ruleType?: string;
+  statement?: string;
+  appliesTo?: string;
+  status?: UpdateOperatingRuleBodyStatus;
+  notes?: string | null;
+}
+
+export interface Summary {
+  activeProcessNotes: number;
+  activeTrainingGuides: number;
+  activeOperatingRules: number;
+  draftProcessNotes: number;
+  draftTrainingGuides: number;
+  totalProcessNotes: number;
+  totalTrainingGuides: number;
+  totalOperatingRules: number;
+}
+
+export type ListProcessNotesParams = {
+  status?: ListProcessNotesStatus;
+  category?: string;
+};
+
+export type ListProcessNotesStatus =
+  (typeof ListProcessNotesStatus)[keyof typeof ListProcessNotesStatus];
+
+export const ListProcessNotesStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export type ListTrainingGuidesParams = {
+  status?: ListTrainingGuidesStatus;
+};
+
+export type ListTrainingGuidesStatus =
+  (typeof ListTrainingGuidesStatus)[keyof typeof ListTrainingGuidesStatus];
+
+export const ListTrainingGuidesStatus = {
+  draft: "draft",
+  active: "active",
+  archived: "archived",
+} as const;
+
+export type ListOperatingRulesParams = {
+  status?: ListOperatingRulesStatus;
+};
+
+export type ListOperatingRulesStatus =
+  (typeof ListOperatingRulesStatus)[keyof typeof ListOperatingRulesStatus];
+
+export const ListOperatingRulesStatus = {
+  active: "active",
+  archived: "archived",
+} as const;

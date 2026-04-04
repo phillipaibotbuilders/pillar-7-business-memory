@@ -14,3 +14,296 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all process notes
+ */
+export const ListProcessNotesQueryParams = zod.object({
+  status: zod.enum(["draft", "active", "archived"]).optional(),
+  category: zod.coerce.string().optional(),
+});
+
+export const ListProcessNotesResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  purpose: zod.string(),
+  steps: zod.string(),
+  appliesToRole: zod.string().nullish(),
+  linkedJobType: zod.string().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListProcessNotesResponse = zod.array(ListProcessNotesResponseItem);
+
+/**
+ * @summary Create a process note
+ */
+export const CreateProcessNoteBody = zod.object({
+  title: zod.string(),
+  category: zod.string(),
+  purpose: zod.string(),
+  steps: zod.string(),
+  appliesToRole: zod.string().nullish(),
+  linkedJobType: zod.string().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a process note by ID
+ */
+export const GetProcessNoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProcessNoteResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  purpose: zod.string(),
+  steps: zod.string(),
+  appliesToRole: zod.string().nullish(),
+  linkedJobType: zod.string().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a process note
+ */
+export const UpdateProcessNoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProcessNoteBody = zod.object({
+  title: zod.string().optional(),
+  category: zod.string().optional(),
+  purpose: zod.string().optional(),
+  steps: zod.string().optional(),
+  appliesToRole: zod.string().nullish(),
+  linkedJobType: zod.string().nullish(),
+  status: zod.enum(["draft", "active", "archived"]).optional(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateProcessNoteResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  category: zod.string(),
+  purpose: zod.string(),
+  steps: zod.string(),
+  appliesToRole: zod.string().nullish(),
+  linkedJobType: zod.string().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a process note
+ */
+export const DeleteProcessNoteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all training guides
+ */
+export const ListTrainingGuidesQueryParams = zod.object({
+  status: zod.enum(["draft", "active", "archived"]).optional(),
+});
+
+export const ListTrainingGuidesResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  audience: zod.string(),
+  summary: zod.string(),
+  checklist: zod.string(),
+  linkedProcessNoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListTrainingGuidesResponse = zod.array(
+  ListTrainingGuidesResponseItem,
+);
+
+/**
+ * @summary Create a training guide
+ */
+export const CreateTrainingGuideBody = zod.object({
+  title: zod.string(),
+  audience: zod.string(),
+  summary: zod.string(),
+  checklist: zod.string(),
+  linkedProcessNoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a training guide by ID
+ */
+export const GetTrainingGuideParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetTrainingGuideResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  audience: zod.string(),
+  summary: zod.string(),
+  checklist: zod.string(),
+  linkedProcessNoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a training guide
+ */
+export const UpdateTrainingGuideParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateTrainingGuideBody = zod.object({
+  title: zod.string().optional(),
+  audience: zod.string().optional(),
+  summary: zod.string().optional(),
+  checklist: zod.string().optional(),
+  linkedProcessNoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "active", "archived"]).optional(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateTrainingGuideResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  audience: zod.string(),
+  summary: zod.string(),
+  checklist: zod.string(),
+  linkedProcessNoteId: zod.number().nullish(),
+  status: zod.enum(["draft", "active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a training guide
+ */
+export const DeleteTrainingGuideParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all operating rules
+ */
+export const ListOperatingRulesQueryParams = zod.object({
+  status: zod.enum(["active", "archived"]).optional(),
+});
+
+export const ListOperatingRulesResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  ruleType: zod.string(),
+  statement: zod.string(),
+  appliesTo: zod.string(),
+  status: zod.enum(["active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListOperatingRulesResponse = zod.array(
+  ListOperatingRulesResponseItem,
+);
+
+/**
+ * @summary Create an operating rule
+ */
+export const CreateOperatingRuleBody = zod.object({
+  title: zod.string(),
+  ruleType: zod.string(),
+  statement: zod.string(),
+  appliesTo: zod.string(),
+  status: zod.enum(["active", "archived"]),
+  notes: zod.string().nullish(),
+});
+
+/**
+ * @summary Get an operating rule by ID
+ */
+export const GetOperatingRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetOperatingRuleResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  ruleType: zod.string(),
+  statement: zod.string(),
+  appliesTo: zod.string(),
+  status: zod.enum(["active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update an operating rule
+ */
+export const UpdateOperatingRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateOperatingRuleBody = zod.object({
+  title: zod.string().optional(),
+  ruleType: zod.string().optional(),
+  statement: zod.string().optional(),
+  appliesTo: zod.string().optional(),
+  status: zod.enum(["active", "archived"]).optional(),
+  notes: zod.string().nullish(),
+});
+
+export const UpdateOperatingRuleResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  ruleType: zod.string(),
+  statement: zod.string(),
+  appliesTo: zod.string(),
+  status: zod.enum(["active", "archived"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete an operating rule
+ */
+export const DeleteOperatingRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * Returns counts of active process notes, training guides, and operating rules
+ * @summary Get visibility summary counts
+ */
+export const GetSummaryResponse = zod.object({
+  activeProcessNotes: zod.number(),
+  activeTrainingGuides: zod.number(),
+  activeOperatingRules: zod.number(),
+  draftProcessNotes: zod.number(),
+  draftTrainingGuides: zod.number(),
+  totalProcessNotes: zod.number(),
+  totalTrainingGuides: zod.number(),
+  totalOperatingRules: zod.number(),
+});

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Business Memory"
+version = "1.0.0"
+id = "artifacts/pillar-7-knowledge"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18388
+
+[services.development]
+run = "pnpm --filter @workspace/pillar-7-knowledge run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pillar-7-knowledge", "run", "build" ]
+publicDir = "artifacts/pillar-7-knowledge/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18388"
+BASE_PATH = "/"

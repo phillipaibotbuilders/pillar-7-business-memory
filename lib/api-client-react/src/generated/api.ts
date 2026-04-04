@@ -5,18 +5,36 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateOperatingRuleBody,
+  CreateProcessNoteBody,
+  CreateTrainingGuideBody,
+  HealthStatus,
+  ListOperatingRulesParams,
+  ListProcessNotesParams,
+  ListTrainingGuidesParams,
+  OperatingRule,
+  ProcessNote,
+  Summary,
+  TrainingGuide,
+  UpdateOperatingRuleBody,
+  UpdateProcessNoteBody,
+  UpdateTrainingGuideBody,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +110,1403 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all process notes
+ */
+export const getListProcessNotesUrl = (params?: ListProcessNotesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/process-notes?${stringifiedParams}`
+    : `/api/process-notes`;
+};
+
+export const listProcessNotes = async (
+  params?: ListProcessNotesParams,
+  options?: RequestInit,
+): Promise<ProcessNote[]> => {
+  return customFetch<ProcessNote[]>(getListProcessNotesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListProcessNotesQueryKey = (
+  params?: ListProcessNotesParams,
+) => {
+  return [`/api/process-notes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListProcessNotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listProcessNotes>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListProcessNotesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProcessNotes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListProcessNotesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listProcessNotes>>
+  > = ({ signal }) => listProcessNotes(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listProcessNotes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListProcessNotesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listProcessNotes>>
+>;
+export type ListProcessNotesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all process notes
+ */
+
+export function useListProcessNotes<
+  TData = Awaited<ReturnType<typeof listProcessNotes>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListProcessNotesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listProcessNotes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListProcessNotesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a process note
+ */
+export const getCreateProcessNoteUrl = () => {
+  return `/api/process-notes`;
+};
+
+export const createProcessNote = async (
+  createProcessNoteBody: CreateProcessNoteBody,
+  options?: RequestInit,
+): Promise<ProcessNote> => {
+  return customFetch<ProcessNote>(getCreateProcessNoteUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createProcessNoteBody),
+  });
+};
+
+export const getCreateProcessNoteMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProcessNote>>,
+    TError,
+    { data: BodyType<CreateProcessNoteBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createProcessNote>>,
+  TError,
+  { data: BodyType<CreateProcessNoteBody> },
+  TContext
+> => {
+  const mutationKey = ["createProcessNote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createProcessNote>>,
+    { data: BodyType<CreateProcessNoteBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createProcessNote(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateProcessNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createProcessNote>>
+>;
+export type CreateProcessNoteMutationBody = BodyType<CreateProcessNoteBody>;
+export type CreateProcessNoteMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a process note
+ */
+export const useCreateProcessNote = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createProcessNote>>,
+    TError,
+    { data: BodyType<CreateProcessNoteBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createProcessNote>>,
+  TError,
+  { data: BodyType<CreateProcessNoteBody> },
+  TContext
+> => {
+  return useMutation(getCreateProcessNoteMutationOptions(options));
+};
+
+/**
+ * @summary Get a process note by ID
+ */
+export const getGetProcessNoteUrl = (id: number) => {
+  return `/api/process-notes/${id}`;
+};
+
+export const getProcessNote = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ProcessNote> => {
+  return customFetch<ProcessNote>(getGetProcessNoteUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProcessNoteQueryKey = (id: number) => {
+  return [`/api/process-notes/${id}`] as const;
+};
+
+export const getGetProcessNoteQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProcessNote>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProcessNote>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProcessNoteQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProcessNote>>> = ({
+    signal,
+  }) => getProcessNote(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProcessNote>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProcessNoteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProcessNote>>
+>;
+export type GetProcessNoteQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a process note by ID
+ */
+
+export function useGetProcessNote<
+  TData = Awaited<ReturnType<typeof getProcessNote>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProcessNote>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProcessNoteQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a process note
+ */
+export const getUpdateProcessNoteUrl = (id: number) => {
+  return `/api/process-notes/${id}`;
+};
+
+export const updateProcessNote = async (
+  id: number,
+  updateProcessNoteBody: UpdateProcessNoteBody,
+  options?: RequestInit,
+): Promise<ProcessNote> => {
+  return customFetch<ProcessNote>(getUpdateProcessNoteUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateProcessNoteBody),
+  });
+};
+
+export const getUpdateProcessNoteMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProcessNote>>,
+    TError,
+    { id: number; data: BodyType<UpdateProcessNoteBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateProcessNote>>,
+  TError,
+  { id: number; data: BodyType<UpdateProcessNoteBody> },
+  TContext
+> => {
+  const mutationKey = ["updateProcessNote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateProcessNote>>,
+    { id: number; data: BodyType<UpdateProcessNoteBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateProcessNote(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateProcessNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateProcessNote>>
+>;
+export type UpdateProcessNoteMutationBody = BodyType<UpdateProcessNoteBody>;
+export type UpdateProcessNoteMutationError = ErrorType<void>;
+
+/**
+ * @summary Update a process note
+ */
+export const useUpdateProcessNote = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateProcessNote>>,
+    TError,
+    { id: number; data: BodyType<UpdateProcessNoteBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateProcessNote>>,
+  TError,
+  { id: number; data: BodyType<UpdateProcessNoteBody> },
+  TContext
+> => {
+  return useMutation(getUpdateProcessNoteMutationOptions(options));
+};
+
+/**
+ * @summary Delete a process note
+ */
+export const getDeleteProcessNoteUrl = (id: number) => {
+  return `/api/process-notes/${id}`;
+};
+
+export const deleteProcessNote = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteProcessNoteUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteProcessNoteMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProcessNote>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteProcessNote>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteProcessNote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteProcessNote>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteProcessNote(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteProcessNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteProcessNote>>
+>;
+
+export type DeleteProcessNoteMutationError = ErrorType<void>;
+
+/**
+ * @summary Delete a process note
+ */
+export const useDeleteProcessNote = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteProcessNote>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteProcessNote>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteProcessNoteMutationOptions(options));
+};
+
+/**
+ * @summary List all training guides
+ */
+export const getListTrainingGuidesUrl = (params?: ListTrainingGuidesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/training-guides?${stringifiedParams}`
+    : `/api/training-guides`;
+};
+
+export const listTrainingGuides = async (
+  params?: ListTrainingGuidesParams,
+  options?: RequestInit,
+): Promise<TrainingGuide[]> => {
+  return customFetch<TrainingGuide[]>(getListTrainingGuidesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTrainingGuidesQueryKey = (
+  params?: ListTrainingGuidesParams,
+) => {
+  return [`/api/training-guides`, ...(params ? [params] : [])] as const;
+};
+
+export const getListTrainingGuidesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTrainingGuides>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListTrainingGuidesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTrainingGuides>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListTrainingGuidesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listTrainingGuides>>
+  > = ({ signal }) => listTrainingGuides(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTrainingGuides>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTrainingGuidesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTrainingGuides>>
+>;
+export type ListTrainingGuidesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all training guides
+ */
+
+export function useListTrainingGuides<
+  TData = Awaited<ReturnType<typeof listTrainingGuides>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListTrainingGuidesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTrainingGuides>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTrainingGuidesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a training guide
+ */
+export const getCreateTrainingGuideUrl = () => {
+  return `/api/training-guides`;
+};
+
+export const createTrainingGuide = async (
+  createTrainingGuideBody: CreateTrainingGuideBody,
+  options?: RequestInit,
+): Promise<TrainingGuide> => {
+  return customFetch<TrainingGuide>(getCreateTrainingGuideUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTrainingGuideBody),
+  });
+};
+
+export const getCreateTrainingGuideMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTrainingGuide>>,
+    TError,
+    { data: BodyType<CreateTrainingGuideBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTrainingGuide>>,
+  TError,
+  { data: BodyType<CreateTrainingGuideBody> },
+  TContext
+> => {
+  const mutationKey = ["createTrainingGuide"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTrainingGuide>>,
+    { data: BodyType<CreateTrainingGuideBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createTrainingGuide(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTrainingGuideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTrainingGuide>>
+>;
+export type CreateTrainingGuideMutationBody = BodyType<CreateTrainingGuideBody>;
+export type CreateTrainingGuideMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a training guide
+ */
+export const useCreateTrainingGuide = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTrainingGuide>>,
+    TError,
+    { data: BodyType<CreateTrainingGuideBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTrainingGuide>>,
+  TError,
+  { data: BodyType<CreateTrainingGuideBody> },
+  TContext
+> => {
+  return useMutation(getCreateTrainingGuideMutationOptions(options));
+};
+
+/**
+ * @summary Get a training guide by ID
+ */
+export const getGetTrainingGuideUrl = (id: number) => {
+  return `/api/training-guides/${id}`;
+};
+
+export const getTrainingGuide = async (
+  id: number,
+  options?: RequestInit,
+): Promise<TrainingGuide> => {
+  return customFetch<TrainingGuide>(getGetTrainingGuideUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTrainingGuideQueryKey = (id: number) => {
+  return [`/api/training-guides/${id}`] as const;
+};
+
+export const getGetTrainingGuideQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTrainingGuide>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTrainingGuide>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTrainingGuideQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getTrainingGuide>>
+  > = ({ signal }) => getTrainingGuide(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTrainingGuide>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTrainingGuideQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTrainingGuide>>
+>;
+export type GetTrainingGuideQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a training guide by ID
+ */
+
+export function useGetTrainingGuide<
+  TData = Awaited<ReturnType<typeof getTrainingGuide>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTrainingGuide>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTrainingGuideQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a training guide
+ */
+export const getUpdateTrainingGuideUrl = (id: number) => {
+  return `/api/training-guides/${id}`;
+};
+
+export const updateTrainingGuide = async (
+  id: number,
+  updateTrainingGuideBody: UpdateTrainingGuideBody,
+  options?: RequestInit,
+): Promise<TrainingGuide> => {
+  return customFetch<TrainingGuide>(getUpdateTrainingGuideUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateTrainingGuideBody),
+  });
+};
+
+export const getUpdateTrainingGuideMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTrainingGuide>>,
+    TError,
+    { id: number; data: BodyType<UpdateTrainingGuideBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTrainingGuide>>,
+  TError,
+  { id: number; data: BodyType<UpdateTrainingGuideBody> },
+  TContext
+> => {
+  const mutationKey = ["updateTrainingGuide"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTrainingGuide>>,
+    { id: number; data: BodyType<UpdateTrainingGuideBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateTrainingGuide(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTrainingGuideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTrainingGuide>>
+>;
+export type UpdateTrainingGuideMutationBody = BodyType<UpdateTrainingGuideBody>;
+export type UpdateTrainingGuideMutationError = ErrorType<void>;
+
+/**
+ * @summary Update a training guide
+ */
+export const useUpdateTrainingGuide = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTrainingGuide>>,
+    TError,
+    { id: number; data: BodyType<UpdateTrainingGuideBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTrainingGuide>>,
+  TError,
+  { id: number; data: BodyType<UpdateTrainingGuideBody> },
+  TContext
+> => {
+  return useMutation(getUpdateTrainingGuideMutationOptions(options));
+};
+
+/**
+ * @summary Delete a training guide
+ */
+export const getDeleteTrainingGuideUrl = (id: number) => {
+  return `/api/training-guides/${id}`;
+};
+
+export const deleteTrainingGuide = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteTrainingGuideUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteTrainingGuideMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTrainingGuide>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTrainingGuide>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteTrainingGuide"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTrainingGuide>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteTrainingGuide(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteTrainingGuideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTrainingGuide>>
+>;
+
+export type DeleteTrainingGuideMutationError = ErrorType<void>;
+
+/**
+ * @summary Delete a training guide
+ */
+export const useDeleteTrainingGuide = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTrainingGuide>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTrainingGuide>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteTrainingGuideMutationOptions(options));
+};
+
+/**
+ * @summary List all operating rules
+ */
+export const getListOperatingRulesUrl = (params?: ListOperatingRulesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/operating-rules?${stringifiedParams}`
+    : `/api/operating-rules`;
+};
+
+export const listOperatingRules = async (
+  params?: ListOperatingRulesParams,
+  options?: RequestInit,
+): Promise<OperatingRule[]> => {
+  return customFetch<OperatingRule[]>(getListOperatingRulesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListOperatingRulesQueryKey = (
+  params?: ListOperatingRulesParams,
+) => {
+  return [`/api/operating-rules`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOperatingRulesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listOperatingRules>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListOperatingRulesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listOperatingRules>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListOperatingRulesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listOperatingRules>>
+  > = ({ signal }) => listOperatingRules(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listOperatingRules>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListOperatingRulesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOperatingRules>>
+>;
+export type ListOperatingRulesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all operating rules
+ */
+
+export function useListOperatingRules<
+  TData = Awaited<ReturnType<typeof listOperatingRules>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListOperatingRulesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listOperatingRules>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListOperatingRulesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create an operating rule
+ */
+export const getCreateOperatingRuleUrl = () => {
+  return `/api/operating-rules`;
+};
+
+export const createOperatingRule = async (
+  createOperatingRuleBody: CreateOperatingRuleBody,
+  options?: RequestInit,
+): Promise<OperatingRule> => {
+  return customFetch<OperatingRule>(getCreateOperatingRuleUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createOperatingRuleBody),
+  });
+};
+
+export const getCreateOperatingRuleMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOperatingRule>>,
+    TError,
+    { data: BodyType<CreateOperatingRuleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createOperatingRule>>,
+  TError,
+  { data: BodyType<CreateOperatingRuleBody> },
+  TContext
+> => {
+  const mutationKey = ["createOperatingRule"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createOperatingRule>>,
+    { data: BodyType<CreateOperatingRuleBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createOperatingRule(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateOperatingRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createOperatingRule>>
+>;
+export type CreateOperatingRuleMutationBody = BodyType<CreateOperatingRuleBody>;
+export type CreateOperatingRuleMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create an operating rule
+ */
+export const useCreateOperatingRule = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createOperatingRule>>,
+    TError,
+    { data: BodyType<CreateOperatingRuleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createOperatingRule>>,
+  TError,
+  { data: BodyType<CreateOperatingRuleBody> },
+  TContext
+> => {
+  return useMutation(getCreateOperatingRuleMutationOptions(options));
+};
+
+/**
+ * @summary Get an operating rule by ID
+ */
+export const getGetOperatingRuleUrl = (id: number) => {
+  return `/api/operating-rules/${id}`;
+};
+
+export const getOperatingRule = async (
+  id: number,
+  options?: RequestInit,
+): Promise<OperatingRule> => {
+  return customFetch<OperatingRule>(getGetOperatingRuleUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOperatingRuleQueryKey = (id: number) => {
+  return [`/api/operating-rules/${id}`] as const;
+};
+
+export const getGetOperatingRuleQueryOptions = <
+  TData = Awaited<ReturnType<typeof getOperatingRule>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOperatingRule>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetOperatingRuleQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getOperatingRule>>
+  > = ({ signal }) => getOperatingRule(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getOperatingRule>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetOperatingRuleQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getOperatingRule>>
+>;
+export type GetOperatingRuleQueryError = ErrorType<void>;
+
+/**
+ * @summary Get an operating rule by ID
+ */
+
+export function useGetOperatingRule<
+  TData = Awaited<ReturnType<typeof getOperatingRule>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getOperatingRule>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetOperatingRuleQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update an operating rule
+ */
+export const getUpdateOperatingRuleUrl = (id: number) => {
+  return `/api/operating-rules/${id}`;
+};
+
+export const updateOperatingRule = async (
+  id: number,
+  updateOperatingRuleBody: UpdateOperatingRuleBody,
+  options?: RequestInit,
+): Promise<OperatingRule> => {
+  return customFetch<OperatingRule>(getUpdateOperatingRuleUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateOperatingRuleBody),
+  });
+};
+
+export const getUpdateOperatingRuleMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateOperatingRule>>,
+    TError,
+    { id: number; data: BodyType<UpdateOperatingRuleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateOperatingRule>>,
+  TError,
+  { id: number; data: BodyType<UpdateOperatingRuleBody> },
+  TContext
+> => {
+  const mutationKey = ["updateOperatingRule"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateOperatingRule>>,
+    { id: number; data: BodyType<UpdateOperatingRuleBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateOperatingRule(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateOperatingRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateOperatingRule>>
+>;
+export type UpdateOperatingRuleMutationBody = BodyType<UpdateOperatingRuleBody>;
+export type UpdateOperatingRuleMutationError = ErrorType<void>;
+
+/**
+ * @summary Update an operating rule
+ */
+export const useUpdateOperatingRule = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateOperatingRule>>,
+    TError,
+    { id: number; data: BodyType<UpdateOperatingRuleBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateOperatingRule>>,
+  TError,
+  { id: number; data: BodyType<UpdateOperatingRuleBody> },
+  TContext
+> => {
+  return useMutation(getUpdateOperatingRuleMutationOptions(options));
+};
+
+/**
+ * @summary Delete an operating rule
+ */
+export const getDeleteOperatingRuleUrl = (id: number) => {
+  return `/api/operating-rules/${id}`;
+};
+
+export const deleteOperatingRule = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteOperatingRuleUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteOperatingRuleMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteOperatingRule>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteOperatingRule>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteOperatingRule"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteOperatingRule>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteOperatingRule(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteOperatingRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteOperatingRule>>
+>;
+
+export type DeleteOperatingRuleMutationError = ErrorType<void>;
+
+/**
+ * @summary Delete an operating rule
+ */
+export const useDeleteOperatingRule = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteOperatingRule>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteOperatingRule>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteOperatingRuleMutationOptions(options));
+};
+
+/**
+ * Returns counts of active process notes, training guides, and operating rules
+ * @summary Get visibility summary counts
+ */
+export const getGetSummaryUrl = () => {
+  return `/api/summary`;
+};
+
+export const getSummary = async (options?: RequestInit): Promise<Summary> => {
+  return customFetch<Summary>(getGetSummaryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSummaryQueryKey = () => {
+  return [`/api/summary`] as const;
+};
+
+export const getGetSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSummaryQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSummary>>> = ({
+    signal,
+  }) => getSummary({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSummary>>
+>;
+export type GetSummaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get visibility summary counts
+ */
+
+export function useGetSummary<
+  TData = Awaited<ReturnType<typeof getSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSummary>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSummaryQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
